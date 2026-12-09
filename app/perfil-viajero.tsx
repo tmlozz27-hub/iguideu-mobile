@@ -127,7 +127,7 @@ export default function PerfilViajero() {
     const cleanPhoto = mainPhoto?.uri || "";
 
     if (!cleanName) return Alert.alert(t.alertErr, t.alertName);
-    
+
     // --- VALIDACIÓN DE EMAIL MODIFICADA ---
     if (!cleanEmail) return Alert.alert(t.alertErr, t.alertEmail);
 
@@ -159,6 +159,7 @@ export default function PerfilViajero() {
         email: cleanEmail,
         password,
         role: "traveler",
+        ...(Platform.OS === "ios" && acceptTerms ? { termsAccepted: true, termsVersion: "2026-12-05" } : {}),
         language: registrationLanguage
       });
 

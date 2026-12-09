@@ -45,6 +45,11 @@ const copy = {
     googleToken: "Google no devolvio token",
     googleBackend: "Google no validado por backend",
     googleError: "No se pudo iniciar Google",
+    acceptLegal:
+      "Acepto los términos y condiciones y la política de privacidad.",
+    legalRequired: "Aceptación obligatoria",
+    legalMessage:
+      "Debes aceptar los términos y condiciones y la política de privacidad antes de continuar.",
   },
   en: {
     subtitle: "Your personal travel guide",
@@ -69,6 +74,11 @@ const copy = {
     googleToken: "Google did not return a token",
     googleBackend: "Google was not validated by backend",
     googleError: "Could not sign in with Google",
+    acceptLegal:
+      "I accept the Terms and Conditions and Privacy Policy.",
+    legalRequired: "Acceptance required",
+    legalMessage:
+      "You must accept the Terms and Conditions and Privacy Policy before continuing.",
   },
 };
 
@@ -82,6 +92,20 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [acceptTerms, setAcceptTerms] = useState(false);
+
+  const requireTerms = () => {
+    if (Platform.OS !== "ios") {
+      return true;
+    }
+
+    if (acceptTerms) {
+      return true;
+    }
+
+    Alert.alert(t.legalRequired, t.legalMessage);
+    return false;
+  };
 
   useEffect(() => {
     GoogleSignin.configure({
@@ -117,25 +141,28 @@ export default function LoginScreen() {
     }
 
     try {
-  const me = await apiGet("/api/auth/me");
-  const role = me?.user?.role;
+      const me = await apiGet("/api/auth/me");
+      const role = me?.user?.role;
 
-  await AsyncStorage.setItem(
-    "iguideu_user_role",
-    role === "guide" ? "guide" : "traveler"
-  );
+      await AsyncStorage.setItem(
+        "iguideu_user_role",
+        role === "guide" ? "guide" : "traveler"
+      );
 
-  if (role === "guide") {
-    router.replace("/perfil-guia");
-    return;
-  }
+      if (role === "guide") {
+        router.replace("/perfil-guia");
+        return;
+      }
 
-  router.replace("/(tabs)");
-} catch {
-  router.replace("/(tabs)");
-}
+      router.replace("/(tabs)");
+    } catch {
+      router.replace("/(tabs)");
+    }
   };
+
   const handleGoogleLogin = async () => {
+    if (!requireTerms()) return;
+
     try {
       setLoading(true);
 
@@ -166,6 +193,7 @@ export default function LoginScreen() {
         userInfo?.user?.name || userInfo?.data?.user?.name || "";
 
       const data = await apiPost("/api/auth/google", {
+        ...(Platform.OS === "ios" && acceptTerms ? { termsAccepted: true, termsVersion: "2026-12-05" } : {}),
         token: idToken,
         email: emailFromGoogle,
         name: nameFromGoogle,
@@ -185,6 +213,8 @@ export default function LoginScreen() {
   };
 
   const handleAppleLogin = async () => {
+    if (!requireTerms()) return;
+
     try {
       setLoading(true);
 
@@ -208,6 +238,7 @@ export default function LoginScreen() {
       }
 
       const data = await apiPost("/api/auth/apple", {
+        ...(Platform.OS === "ios" && acceptTerms ? { termsAccepted: true, termsVersion: "2026-12-05" } : {}),
         identityToken,
         user,
         email,
@@ -228,6 +259,8 @@ export default function LoginScreen() {
   };
 
   const handleLogin = async () => {
+    if (!requireTerms()) return;
+
     const emailClean = String(email || "").trim().toLowerCase();
     const passwordClean = String(password || "").trim();
 
@@ -240,6 +273,7 @@ export default function LoginScreen() {
       setLoading(true);
 
       const data = await apiPost("/api/auth/login", {
+        ...(Platform.OS === "ios" && acceptTerms ? { termsAccepted: true, termsVersion: "2026-12-05" } : {}),
         email: emailClean,
         password: passwordClean,
       });
@@ -255,6 +289,11 @@ export default function LoginScreen() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleRegister = () => {
+    if (!requireTerms()) return;
+    router.push("/select-role");
   };
 
   return (
@@ -357,6 +396,8 @@ export default function LoginScreen() {
                 </Text>
               </Pressable>
 
+
+
               <Pressable
                 onPress={handleLogin}
                 disabled={loading}
@@ -386,13 +427,17 @@ export default function LoginScreen() {
               ) : null}
 
               <View style={{ alignItems: "center", marginTop: 14 }}>
-                <Text style={{ fontSize: 12 }}>
-                  <Text onPress={() => router.push("/legal/terms")}>{t.terms}</Text>
-                  {t.and}
-                  <Text onPress={() => router.push("/legal/privacy")}>{t.privacy}</Text>
-                </Text>
+                {Platform.OS === "ios" && (<Pressable accessibilityRole="checkbox" accessibilityLabel={t.acceptLegal} accessibilityState={{ checked: acceptTerms, disabled: loading }} disabled={loading} onPress={() => setAcceptTerms((prev) => !prev)} style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", minHeight: 44 }}><Text style={{ color: "#173B6B", fontSize: 20, marginRight: 8 }}>{acceptTerms ? "\u2611" : "\u2610"}</Text><Text style={{ color: "#173B6B", fontSize: 12 }}>{lang === "es" ? "Acepto los terminos y la privacidad" : "I accept the terms and privacy policy"}</Text></Pressable>)}
+                  <Text style={{ fontSize: 12 }}>
+                    <Text onPress={() => router.push("/legal/terms")}>{t.terms}</Text>
+                    {t.and}
+                    <Text onPress={() => router.push("/legal/privacy")}>{t.privacy}</Text>
+                  </Text>
 
-                <Pressable onPress={() => router.push("/select-role")} style={{ marginTop: 12 }}>
+                <Pressable
+                  onPress={handleRegister}
+                  style={{ marginTop: 12 }}
+                >
                   <Text style={{ color: "#173B6B", fontWeight: "900", fontSize: 15 }}>
                     {t.register}
                   </Text>

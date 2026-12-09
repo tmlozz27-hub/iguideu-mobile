@@ -19,8 +19,25 @@ const copy = {
     p7: "Los gastos adicionales como entradas, transporte o consumos no estan incluidos salvo indicacion expresa del guia.",
     p8: "I GUIDE U actua unicamente como intermediario tecnologico. No garantiza la calidad, seguridad o legalidad de las experiencias ofrecidas.",
     p9: "El usuario participa en las experiencias bajo su propia responsabilidad y criterio.",
-    p10: "El uso de la plataforma implica la aceptacion de estos terminos."
+    p10: "El uso de la plataforma implica la aceptacion de estos terminos.",
+
+    safetyTitle: "Seguridad y normas de la comunidad",
+
+    p11: "I GUIDE U mantiene una política de tolerancia cero frente al contenido inapropiado y al comportamiento abusivo. Todos los usuarios deben tratar a los demás con respeto.",
+
+    p12: "Está prohibido publicar, compartir o enviar contenido ofensivo, sexualmente explícito, discriminatorio, violento, ilegal, fraudulento, amenazante o que constituya acoso, explotación o abuso. Esta prohibición se aplica a perfiles, fotografías, videos, mensajes y demás contenido generado por usuarios.",
+
+    p13: "Los usuarios pueden denunciar contenido inapropiado y comportamientos abusivos mediante las herramientas de denuncia disponibles en la plataforma.",
+
+    p14: "Los usuarios pueden bloquear a otros usuarios por comportamiento abusivo. El bloqueo ocultará inmediatamente su contenido de las secciones correspondientes e impedirá nuevas comunicaciones directas. El equipo de moderación será notificado.",
+
+    p15: "I GUIDE U revisará y actuará sobre las denuncias de contenido inapropiado dentro de las 24 horas siguientes a su recepción. Cuando se confirme una infracción, se eliminará el contenido ofensivo y se expulsará de la plataforma al usuario responsable.",
+
+    p16: "Las medidas de moderación no eliminan las obligaciones legales o económicas derivadas de reservas existentes ni los derechos de los usuarios afectados.",
+
+    p17: "Al aceptar estos términos, el usuario se compromete expresamente a respetar las normas de seguridad y convivencia de I GUIDE U.",
   },
+
   en: {
     back: "Back",
     title: "Terms and conditions",
@@ -33,15 +50,30 @@ const copy = {
     p7: "Additional expenses such as tickets, transportation or personal consumption are not included unless expressly stated by the guide.",
     p8: "I GUIDE U acts solely as a technology intermediary. It does not guarantee the quality, safety or legality of the experiences offered.",
     p9: "Users participate in experiences under their own responsibility and judgment.",
-    p10: "Use of the platform implies acceptance of these terms."
-  }
+    p10: "Use of the platform implies acceptance of these terms.",
+
+    safetyTitle: "Safety and community standards",
+
+    p11: "I GUIDE U maintains a zero-tolerance policy regarding objectionable content and abusive behavior. All users must treat others with respect.",
+
+    p12: "Posting, sharing or sending offensive, sexually explicit, discriminatory, violent, illegal, fraudulent or threatening content, or content involving harassment, exploitation or abuse, is prohibited. This prohibition applies to profiles, photographs, videos, messages and all other user-generated content.",
+
+    p13: "Users may report objectionable content and abusive behavior through the reporting tools available within the platform.",
+
+    p14: "Users may block other users for abusive behavior. Blocking will immediately hide their content from the relevant sections and prevent further direct communication. The moderation team will be notified.",
+
+    p15: "I GUIDE U will review and act on reports of objectionable content within 24 hours of receipt. When a violation is confirmed, the offending content will be removed and the responsible user will be expelled from the platform.",
+
+    p16: "Moderation measures do not cancel legal or financial obligations arising from existing bookings or the rights of affected users.",
+
+    p17: "By accepting these terms, users expressly agree to comply with the safety and community standards of I GUIDE U.",
+  },
 };
 
 export default function TermsScreen() {
   const router = useRouter();
 
   const [lang, setLang] = useState<"es" | "en">("es");
-
   const t = copy[lang];
 
   useEffect(() => {
@@ -58,7 +90,7 @@ export default function TermsScreen() {
         contentContainerStyle={{
           padding: 24,
           gap: 18,
-          paddingBottom: 40
+          paddingBottom: 40,
         }}
       >
         <Pressable onPress={() => router.back()}>
@@ -66,7 +98,7 @@ export default function TermsScreen() {
             style={{
               color: "#1f3b63",
               fontSize: 16,
-              fontWeight: "700"
+              fontWeight: "700",
             }}
           >
             {t.back}
@@ -77,7 +109,7 @@ export default function TermsScreen() {
           style={{
             fontSize: 32,
             fontWeight: "800",
-            color: "#111827"
+            color: "#111827",
           }}
         >
           {t.title}
@@ -94,6 +126,26 @@ export default function TermsScreen() {
           <Text style={paragraph}>{t.p8}</Text>
           <Text style={paragraph}>{t.p9}</Text>
           <Text style={paragraph}>{t.p10}</Text>
+
+          <Text
+            style={{
+              fontSize: 23,
+              fontWeight: "800",
+              color: "#1f3b63",
+              marginTop: 12,
+              marginBottom: 4,
+            }}
+          >
+            {t.safetyTitle}
+          </Text>
+
+          <Text style={paragraph}>{t.p11}</Text>
+          <Text style={paragraph}>{t.p12}</Text>
+          <Text style={paragraph}>{t.p13}</Text>
+          <Text style={paragraph}>{t.p14}</Text>
+          <Text style={paragraph}>{t.p15}</Text>
+          <Text style={paragraph}>{t.p16}</Text>
+          <Text style={paragraph}>{t.p17}</Text>
         </View>
       </ScrollView>
     </SafeAreaView>

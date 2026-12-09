@@ -1,3 +1,4 @@
+import ReportContentButton from "../components/ReportContentButton";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -74,6 +75,8 @@ export default function ChatScreen() {
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [text, setText] = useState("");
+  const [reportMessageId, setReportMessageId] = useState("");
+  const [selectingReport, setSelectingReport] = useState(false);
   const [loading, setLoading] = useState(false);
   const [senderId, setSenderId] = useState("");
   const [senderName, setSenderName] = useState("");
@@ -197,6 +200,16 @@ export default function ChatScreen() {
     } catch (e: any) {
       const rawError = String(e?.message || "");
 
+      if (Platform.OS === "ios" && rawError.includes("CHAT_CONTENT_PROHIBITED")) {
+        Alert.alert(lang === "es" ? "Contenido no permitido" : "Content not allowed", lang === "es" ? "Por favor, utiliza un lenguaje respetuoso." : "Please use respectful language.");
+        return;
+      }
+
+      if (Platform.OS === "ios" && rawError.includes("CHAT_USER_BLOCKED")) {
+        Alert.alert(lang === "es" ? "Chat bloqueado" : "Chat blocked", lang === "es" ? "No puedes enviar mensajes a este usuario." : "You cannot send messages to this user.");
+        return;
+      }
+
       if (rawError.includes("CHAT_CLOSED_AFTER_SERVICE")) {
         Alert.alert(t.chatClosedTitle, t.chatClosedMessage);
         return;
@@ -257,6 +270,7 @@ export default function ChatScreen() {
                   {t.back}
                 </Text>
               </Pressable>
+<Pressable accessibilityRole="button" accessibilityLabel="Moderation menu" onPress={() => Alert.alert(lang === "es" ? "Seguridad" : "Safety", "", [{ text: lang === "es" ? "Denunciar mensaje" : "Report message", onPress: () => { setReportMessageId(""); setSelectingReport(true); Alert.alert(lang === "es" ? "Seleccionar mensaje" : "Select message", lang === "es" ? "Toca el mensaje recibido que deseas denunciar." : "Tap the received message you want to report."); } }, { text: lang === "es" ? "Bloquear usuario" : "Block user", style: "destructive", onPress: () => { setSelectingReport(false); Alert.alert(lang === "es" ? "Bloquear usuario" : "Block user", lang === "es" ? "No podran enviarse nuevos mensajes." : "You will no longer be able to message each other.", [{ text: lang === "es" ? "Cancelar" : "Cancel", style: "cancel" }, { text: lang === "es" ? "Bloquear" : "Block", style: "destructive", onPress: async () => { try { const result = await apiPost("/api/chat/block", { bookingId }); if (result?.ok !== true || result?.blocked !== true) throw new Error("BLOCK_FAILED"); Alert.alert(lang === "es" ? "Usuario bloqueado" : "User blocked"); } catch { Alert.alert(lang === "es" ? "No se pudo bloquear al usuario. Intenta nuevamente." : "Could not block user. Please try again."); } } }]); } }, { text: lang === "es" ? "Cancelar" : "Cancel", style: "cancel", onPress: () => setSelectingReport(false) }])} style={{ position: "absolute", right: 16, top: Math.max(insets.top, 16), minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#ffffff", fontSize: 28, fontWeight: "800" }}>{"\u22EF"}</Text></Pressable>
             </View>
           )}
 
@@ -273,6 +287,8 @@ export default function ChatScreen() {
                 item.text || item.message || item.body || item.content || "";
 
               const mine = String(item.senderId || "") === String(senderId || "");
+              const messageId = String(item._id || item.id || "");
+              const canReport = Platform.OS === "ios" && selectingReport && !!senderId && !!item.senderId && !mine && /^[a-f0-9]{24}$/i.test(messageId);
 
               return (
                 <View
@@ -296,7 +312,7 @@ export default function ChatScreen() {
                     }}
                   >
                     <Text
-                      style={{
+                      onPress={canReport ? () => { setSelectingReport(false); setReportMessageId(messageId); } : undefined} style={{
                         color: "#ffffff",
                         fontSize: 16,
                         lineHeight: 21,
@@ -323,7 +339,9 @@ export default function ChatScreen() {
             }
           />
 
-          <View
+
+          {Platform.OS === "ios" && !!reportMessageId && <ReportContentButton key={reportMessageId} lang={lang} type="message" messageId={reportMessageId} autoOpen onReported={() => { setMessages(prev => prev.filter(item => String(item._id || item.id || "") !== reportMessageId)); void loadMessages(); }} />}
+<View
             style={{
               paddingHorizontal: 14,
               paddingBottom: bottomGap,

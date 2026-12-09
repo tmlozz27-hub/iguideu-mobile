@@ -168,8 +168,8 @@ if (guide?.mediaDraft?.video?.uri?.startsWith("http")) {
     if (status !== "granted") {
       Alert.alert(
         language === "en" ? "Permissions required" : "Permisos requeridos",
-        language === "en" 
-          ? "We need access to your gallery to upload photos." 
+        language === "en"
+          ? "We need access to your gallery to upload photos."
           : "Necesitamos acceso a tu galería para subir fotos."
       );
       return null;
@@ -205,8 +205,8 @@ return {
     if (status !== "granted") {
       Alert.alert(
         language === "en" ? "Permissions required" : "Permisos requeridos",
-        language === "en" 
-          ? "We need access to your gallery to upload videos." 
+        language === "en"
+          ? "We need access to your gallery to upload videos."
           : "Necesitamos acceso a tu galería para subir videos."
       );
       return;
@@ -500,7 +500,8 @@ return {
             email: cleanEmail,
             password: cleanPassword,
             role: "guide",
-            language: registrationLanguage
+            ...(Platform.OS === "ios" && acceptTerms ? { termsAccepted: true, termsVersion: "2026-12-05" } : {}),
+        language: registrationLanguage
           })
         });
 

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View, ImageBackground } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { apiGet } from "../config/api";
+import ReportContentButton from "../components/ReportContentButton";
 import { ResizeMode, Video } from "expo-av";
 
 const LANG_KEY = "iguideu_lang";
@@ -459,6 +460,8 @@ export default function GuiaDetalleScreen() {
                     >
                       {guideLocation}
                     </Text>
+                  <ReportContentButton lang={lang} type="profile" guideId={selectedGuideId} />
+                  {guide.avatarUrl ? <ReportContentButton lang={lang} type="photo" guideId={selectedGuideId} mediaUrl={guide.avatarUrl} /> : null}
 
                     <View
                       style={{
@@ -500,8 +503,9 @@ export default function GuiaDetalleScreen() {
                 }}
               >
                 {galleryItems.map((item) => (
+                  <View key={item.key}>
                   <Pressable
-                    key={item.key}
+
                     onPress={() => setSelectedMedia(item)}
                     style={{
                       width: 108,
@@ -563,6 +567,8 @@ export default function GuiaDetalleScreen() {
                       </View>
                     </ImageBackground>
                   </Pressable>
+                  <ReportContentButton lang={lang} type={item.isVideo ? "video" : "photo"} guideId={selectedGuideId} mediaUrl={item.image} />
+                  </View>
                 ))}
               </ScrollView>
             </View>

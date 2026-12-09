@@ -37,7 +37,11 @@ const copy = {
     registerError: "No se pudo registrar",
     created: "Cuenta creada",
     connectError: "No se pudo conectar",
-    back: "Volver"
+    back: "Volver",
+    acceptLegal: "Acepto los terminos y la privacidad",
+    terms: "Terminos y condiciones",
+    privacy: "Politica de privacidad",
+    legalRequired: "Debes aceptar los terminos y la politica de privacidad antes de continuar.",
   },
   en: {
     subtitle: "Your personal travel guide",
@@ -56,7 +60,11 @@ const copy = {
     registerError: "Could not register",
     created: "Account created",
     connectError: "Could not connect",
-    back: "Back"
+    back: "Back",
+    acceptLegal: "I accept the terms and privacy policy",
+    terms: "Terms and conditions",
+    privacy: "Privacy policy",
+    legalRequired: "You must accept the terms and privacy policy before continuing.",
   }
 };
 
@@ -72,6 +80,7 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
+  const [acceptTerms, setAcceptTerms] = useState(false);
 
   const t = copy[lang];
 
@@ -96,6 +105,11 @@ export default function RegisterScreen() {
       return;
     }
 
+    if (Platform.OS === "ios" && !acceptTerms) {
+      Alert.alert(t.error, t.legalRequired);
+      return;
+    }
+
     try {
       setLoading(true);
 
@@ -110,6 +124,7 @@ export default function RegisterScreen() {
         email: cleanEmail,
         password,
         role: userRole,
+        ...(Platform.OS === "ios" && acceptTerms ? { termsAccepted: true, termsVersion: "2026-12-05" } : {}),
         language: registrationLanguage,
       });
 
@@ -214,6 +229,70 @@ export default function RegisterScreen() {
               <TextInput placeholder={t.email} placeholderTextColor="#374151" value={email} onChangeText={setEmail} style={input} autoCapitalize="none" keyboardType="email-address" />
               <TextInput placeholder={t.password} placeholderTextColor="#374151" secureTextEntry value={password} onChangeText={setPassword} style={input} />
               <TextInput placeholder={t.confirm} placeholderTextColor="#374151" secureTextEntry value={confirm} onChangeText={setConfirm} style={input} />
+
+              {Platform.OS === "ios" && (
+                <View>
+                  <Pressable
+                    accessibilityRole="checkbox"
+                    accessibilityLabel={t.acceptLegal}
+                    accessibilityState={{
+                      checked: acceptTerms,
+                      disabled: loading,
+                    }}
+                    disabled={loading}
+                    onPress={() => setAcceptTerms((prev) => !prev)}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      minHeight: 44,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: "#173B6B",
+                        fontSize: 20,
+                        marginRight: 8,
+                      }}
+                    >
+                      {acceptTerms ? "\u2611" : "\u2610"}
+                    </Text>
+
+                    <Text
+                      style={{
+                        flex: 1,
+                        color: "#173B6B",
+                        fontSize: 12,
+                      }}
+                    >
+                      {t.acceptLegal}
+                    </Text>
+                  </Pressable>
+
+                  <Text
+                    style={{
+                      textAlign: "center",
+                      fontSize: 12,
+                      color: "#173B6B",
+                    }}
+                  >
+                    <Text
+                      onPress={() => router.push("/legal/terms")}
+                      style={{ textDecorationLine: "underline" }}
+                    >
+                      {t.terms}
+                    </Text>
+
+                    {" · "}
+
+                    <Text
+                      onPress={() => router.push("/legal/privacy")}
+                      style={{ textDecorationLine: "underline" }}
+                    >
+                      {t.privacy}
+                    </Text>
+                  </Text>
+                </View>
+              )}
 
               <Pressable
                 onPress={handleRegister}
